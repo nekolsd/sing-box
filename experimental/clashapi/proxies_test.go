@@ -73,6 +73,8 @@ func (g *fakeDelayURLTestGroup) Selected(string) adapter.Outbound { return nil }
 
 func (g *fakeDelayURLTestGroup) All() []string { return g.members }
 
+func (g *fakeDelayURLTestGroup) URLTestLink() string { return "" }
+
 func (g *fakeDelayURLTestGroup) AttachConnection(io.Closer) func() { return func() {} }
 
 func (g *fakeDelayURLTestGroup) URLTest(context.Context) (map[string]uint16, error) { return nil, nil }

@@ -39,6 +39,7 @@ type Selector struct {
 	outbound                     adapter.OutboundManager
 	logger                       logger.ContextLogger
 	tags                         []string
+	link                         string
 	defaultTag                   string
 	outbounds                    map[string]adapter.Outbound
 	selected                     common.TypedValue[adapter.Outbound]
@@ -73,6 +74,7 @@ func NewSelector(ctx context.Context, router adapter.Router, logger log.ContextL
 		outbound:                     service.FromContext[adapter.OutboundManager](ctx),
 		logger:                       logger,
 		tags:                         options.Outbounds,
+		link:                         urltest.ValidateLink(options.URL),
 		defaultTag:                   options.Default,
 		outbounds:                    make(map[string]adapter.Outbound),
 		history:                      service.PtrFromContext[urltest.HistoryStorage](ctx),
@@ -230,6 +232,10 @@ func (s *Selector) Selected(network string) adapter.Outbound {
 
 func (s *Selector) AttachConnection(closer io.Closer) func() {
 	return s.interruptGroup.Add(closer, true)
+}
+
+func (s *Selector) URLTestLink() string {
+	return s.link
 }
 
 func (s *Selector) References() ([]string, []string) {

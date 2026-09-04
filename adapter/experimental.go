@@ -160,6 +160,7 @@ func (s *SavedBinary) UnmarshalBinary(data []byte) error {
 type OutboundGroup interface {
 	Outbound
 	All() []string
+	URLTestLink() string
 	Selected(network string) Outbound
 	AttachConnection(closer io.Closer) (detach func())
 }
