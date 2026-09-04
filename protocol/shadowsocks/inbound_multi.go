@@ -178,7 +178,13 @@ func (h *MultiInbound) newConnection(ctx context.Context, conn net.Conn, metadat
 	} else {
 		metadata.User = userName
 	}
-	h.logger.InfoContext(ctx, "[", userName, "] inbound connection to ", metadata.Destination)
+	if mux.IsMuxDestination(metadata.Destination) {
+		h.logger.InfoContext(ctx, "[", userName, "] inbound connection to multiplex session")
+	} else if uot.IsUoTDestination(metadata.Destination) {
+		h.logger.InfoContext(ctx, "[", userName, "] inbound connection to UoT session")
+	} else {
+		h.logger.InfoContext(ctx, "[", userName, "] inbound connection to ", metadata.Destination)
+	}
 	metadata.Inbound = h.Tag()
 	metadata.InboundType = h.Type()
 	//nolint:staticcheck
