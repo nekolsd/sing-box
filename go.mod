@@ -85,6 +85,7 @@ require (
 )
 
 replace (
+	github.com/caddyserver/certmagic => github.com/nekolsd/certmagic v0.25.4-nekolsd
 	github.com/sagernet/sing-anytls => github.com/reF1nd/sing-anytls v0.0.0-20260905062301-7eeaaeb4fb19
 	github.com/sagernet/sing-snell => github.com/reF1nd/sing-snell v0.0.0-20260905064728-48a266fb2745
 	github.com/sagernet/sing-tun => github.com/nekolsd/sing-tun v0.9.3-nekolsd-3
