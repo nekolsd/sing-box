@@ -82,7 +82,10 @@ require (
 	howett.net/plist v1.0.1
 )
 
-replace github.com/sagernet/sing-tun => github.com/nekolsd/sing-tun v0.9.3-nekolsd-3
+replace (
+	github.com/sagernet/sing-anytls => github.com/reF1nd/sing-anytls v0.0.0-20260905062301-7eeaaeb4fb19
+	github.com/sagernet/sing-tun => github.com/nekolsd/sing-tun v0.9.3-nekolsd-3
+)
 
 require (
 	filippo.io/edwards25519 v1.2.0 // indirect
