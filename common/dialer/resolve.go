@@ -34,6 +34,7 @@ type resolveDialer struct {
 	router        adapter.DNSRouter
 	dialer        N.Dialer
 	parallel      bool
+	tcpConcurrent bool
 	server        string
 	initOnce      sync.Once
 	initErr       error
@@ -41,7 +42,7 @@ type resolveDialer struct {
 	fallbackDelay time.Duration
 }
 
-func NewResolveDialer(ctx context.Context, dialer N.Dialer, parallel bool, server string, queryOptions adapter.DNSQueryOptions, fallbackDelay time.Duration) ResolveDialer {
+func NewResolveDialer(ctx context.Context, dialer N.Dialer, parallel bool, tcpConcurrent bool, server string, queryOptions adapter.DNSQueryOptions, fallbackDelay time.Duration) ResolveDialer {
 	if parallelDialer, isParallel := dialer.(ParallelNetworkDialer); isParallel {
 		return &resolveParallelNetworkDialer{
 			resolveDialer{
@@ -49,6 +50,7 @@ func NewResolveDialer(ctx context.Context, dialer N.Dialer, parallel bool, serve
 				router:        service.FromContext[adapter.DNSRouter](ctx),
 				dialer:        dialer,
 				parallel:      parallel,
+				tcpConcurrent: tcpConcurrent,
 				server:        server,
 				queryOptions:  queryOptions,
 				fallbackDelay: fallbackDelay,
@@ -61,6 +63,7 @@ func NewResolveDialer(ctx context.Context, dialer N.Dialer, parallel bool, serve
 		router:        service.FromContext[adapter.DNSRouter](ctx),
 		dialer:        dialer,
 		parallel:      parallel,
+		tcpConcurrent: tcpConcurrent,
 		server:        server,
 		queryOptions:  queryOptions,
 		fallbackDelay: fallbackDelay,
@@ -102,7 +105,13 @@ func (d *resolveDialer) DialContext(ctx context.Context, network string, destina
 	if err != nil {
 		return nil, err
 	}
-	if d.parallel {
+	if d.tcpConcurrent && N.NetworkName(network) == N.NetworkTCP {
+		conn, err := DialTCPConcurrent(ctx, d.dialer, destination, addresses)
+		if conn != nil {
+			log.InfoContext(ctx, "tcp concurrent dial ", destination.Fqdn, ": winner ", conn.RemoteAddr())
+		}
+		return conn, err
+	} else if d.parallel {
 		return N.DialParallel(ctx, d.dialer, network, destination, addresses, addresses[0].Is6(), d.fallbackDelay)
 	} else {
 		return N.DialSerial(ctx, d.dialer, network, destination, addresses)
@@ -170,6 +179,19 @@ func (d *resolveParallelNetworkDialer) DialParallelNetwork(ctx context.Context, 
 	}
 	if fallbackDelay == 0 {
 		fallbackDelay = d.fallbackDelay
+	}
+	if d.tcpConcurrent && N.NetworkName(network) == N.NetworkTCP && (len(destinationAddresses) > 1 || (len(destinationAddresses) == 1 && destination.IsDomain())) {
+		conn, err := dialTCPConcurrent(ctx, func(ctx context.Context, network string, target M.Socksaddr) (net.Conn, error) {
+			return d.dialer.DialParallelNetwork(ctx, network, target, []netip.Addr{target.Addr}, strategy, fallbackDelay)
+		}, destination, destinationAddresses)
+		if conn != nil {
+			target := destination.Fqdn
+			if target == "" {
+				target = destination.AddrString()
+			}
+			log.InfoContext(ctx, "tcp concurrent dial ", target, ": winner ", conn.RemoteAddr())
+		}
+		return conn, err
 	}
 	if d.parallel || len(destinationAddresses) <= 1 {
 		return d.dialer.DialParallelNetwork(ctx, network, destination, destinationAddresses, strategy, fallbackDelay)

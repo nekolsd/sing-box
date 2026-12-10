@@ -51,6 +51,7 @@ type DNSTransport struct {
 	endpointTag            string
 	acceptDefaultResolvers bool
 	acceptSearchDomain     bool
+	tcpConcurrent          bool
 	dnsRouter              adapter.DNSRouter
 	endpointManager        adapter.EndpointManager
 	endpoint               *Endpoint
@@ -75,6 +76,7 @@ func NewDNSTransport(ctx context.Context, logger log.ContextLogger, tag string, 
 		endpointTag:            options.Endpoint,
 		acceptDefaultResolvers: options.AcceptDefaultResolvers,
 		acceptSearchDomain:     options.AcceptSearchDomain,
+		tcpConcurrent:          options.TCPConcurrent,
 		dnsRouter:              service.FromContext[adapter.DNSRouter](ctx),
 		endpointManager:        service.FromContext[adapter.EndpointManager](ctx),
 	}, nil
@@ -213,9 +215,9 @@ func (t *DNSTransport) createResolver(resolverScope *adapter.Scope, directDialer
 		if err != nil {
 			return nil, err
 		}
-		myDialer = dialer.NewResolveDialer(t.ctx, myDialer, false, "", adapter.DNSQueryOptions{Transport: bootstrapTransport}, 0)
+		myDialer = dialer.NewResolveDialer(t.ctx, myDialer, false, t.tcpConcurrent, "", adapter.DNSQueryOptions{Transport: bootstrapTransport}, 0)
 	} else {
-		myDialer = dialer.NewResolveDialer(t.ctx, myDialer, false, "", t.endpoint.queryOptions, 0)
+		myDialer = dialer.NewResolveDialer(t.ctx, myDialer, false, t.tcpConcurrent, "", t.endpoint.queryOptions, 0)
 	}
 	if isHTTPScheme {
 		if serverURL.Hostname() == "" {
