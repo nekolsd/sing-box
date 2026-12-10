@@ -18,9 +18,9 @@ import (
 )
 
 const (
-	serviceDisplayName             = "sing-box Service"
-	serviceDescriptionText         = "Privileged service for sing-box"
-	defaultServiceWorkingDirectory = `C:\ProgramData\sing-box-daemon`
+	serviceDisplayName             = "sing-box nekolsd Service"
+	serviceDescriptionText         = "Privileged service for sing-box nekolsd"
+	defaultServiceWorkingDirectory = `C:\ProgramData\sing-box-daemon-nekolsd`
 )
 
 var commandServiceFlagAllowUnsafeInstallation bool
