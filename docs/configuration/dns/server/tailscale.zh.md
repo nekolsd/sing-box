@@ -22,7 +22,8 @@ icon: material/new-box
 
         "endpoint": "ts-ep",
         "accept_default_resolvers": false,
-        "accept_search_domain": false
+        "accept_search_domain": false,
+        "tcp_concurrent": false
       }
     ]
   }
@@ -48,6 +49,10 @@ icon: material/new-box
 !!! question "自 sing-box 1.14.0 起"
 
 启用后，单标签查询（例如 `my-device`）将依次附加 Tailscale 搜索域进行重试，直到其中一个解析成功。
+
+#### tcp_concurrent
+
+启用后，将对基于域名的 DNS 解析器解析出的所有地址并发尝试 TCP 连接。
 
 ### 示例
 
