@@ -212,3 +212,5 @@ replace github.com/sagernet/quic-go => github.com/reF1nd/quic-go v0.66.0-sing-bo
 replace github.com/sagernet/sing-quic => github.com/reF1nd/sing-quic v0.7.2-0.20261211032104-e76f15bbe2b8
 
 replace github.com/caddyserver/certmagic => github.com/nekolsd/certmagic v0.25.6-nekolsd-2
+
+replace github.com/sagernet/sing-tun => github.com/nekolsd/sing-tun v0.9.7-nekolsd-6
