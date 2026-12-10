@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/netip"
 	"os"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -177,6 +178,11 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 			return nil, E.Cause(err, "parse exclude_uid_range")
 		}
 	}
+	disableNFTables, disableNFTablesErr := strconv.ParseBool(os.Getenv("DISABLE_NFTABLES"))
+	nftablesDisabled := disableNFTablesErr == nil && disableNFTables
+	if err = validateExcludeICMP(options, runtime.GOOS, nftablesDisabled); err != nil {
+		return nil, err
+	}
 
 	tableIndex := options.IPRoute2TableIndex
 	if tableIndex == 0 && options.AutoRoute {
@@ -236,6 +242,7 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 			AutoRedirectResetMark:                 uint32(options.AutoRedirectResetMark),
 			AutoRedirectNFQueue:                   nfQueue,
 			ExcludeMPTCP:                          options.ExcludeMPTCP,
+			ExcludeICMP:                           options.ExcludeICMP,
 			Inet4LoopbackAddress:                  common.Filter(options.LoopbackAddress, netip.Addr.Is4),
 			Inet6LoopbackAddress:                  common.Filter(options.LoopbackAddress, netip.Addr.Is6),
 			StrictRoute:                           options.StrictRoute,
@@ -286,10 +293,9 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 		if !C.IsLinux {
 			return nil, E.New("`auto_redirect` is only supported on Linux")
 		}
-		disableNFTables, parseErr := strconv.ParseBool(os.Getenv("DISABLE_NFTABLES"))
 		inbound.enableAutoRedirect = true
 		inbound.usePlatformAutoRedirect = platformInterface != nil && platformInterface.UsePlatformAutoRedirect()
-		inbound.disableNFTables = parseErr == nil && disableNFTables
+		inbound.disableNFTables = nftablesDisabled
 		disableMarkMode := C.IsLinux && !C.IsAndroid && options.AutoRedirectDisableMarkMode
 		if disableMarkMode && (len(inbound.routeRuleSet) > 0 || len(inbound.routeExcludeRuleSet) > 0) {
 			return nil, E.New("`auto_redirect` mark mode cannot be disabled with `route_address_set` or `route_exclude_address_set`")
@@ -303,6 +309,22 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 		}
 	}
 	return inbound, nil
+}
+
+func validateExcludeICMP(options option.TunInboundOptions, goos string, nftablesDisabled bool) error {
+	if !options.ExcludeICMP {
+		return nil
+	}
+	if goos != "linux" {
+		return E.New("`exclude_icmp` is only supported on Linux")
+	}
+	if !options.AutoRedirect {
+		return E.New("`auto_redirect` is required by `exclude_icmp`")
+	}
+	if nftablesDisabled {
+		return E.New("`exclude_icmp` requires nftables (`DISABLE_NFTABLES` must not be true)")
+	}
+	return nil
 }
 
 func uidToRange(uidList badoption.Listable[uint32]) []ranges.Range[uint32] {

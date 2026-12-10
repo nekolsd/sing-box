@@ -11,6 +11,7 @@ replace (
 	github.com/sagernet/sing-box => ../
 	github.com/sagernet/sing-quic => github.com/reF1nd/sing-quic v0.7.2-0.20261211032104-e76f15bbe2b8
 	github.com/sagernet/sing-snell => github.com/reF1nd/sing-snell v0.0.0-20261203075542-b932e92962e3
+	github.com/sagernet/sing-tun => github.com/nekolsd/sing-tun v0.9.7-nekolsd-2
 )
 
 require (
