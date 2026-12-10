@@ -83,6 +83,10 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 	if options.Stack != "" {
 		deprecated.Report(ctx, deprecated.OptionTunStack)
 	}
+	//nolint:staticcheck // Detect the deprecated option only to report that it is ignored.
+	if options.EndpointIndependentNat != nil {
+		logger.Warn("`endpoint_independent_nat` is deprecated and ignored; use `udp_mapping` instead")
+	}
 	stack := options.Stack
 	if !tun.WithGVisor && (stack == "gvisor" || stack == "mixed") {
 		stack = ""
