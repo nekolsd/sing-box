@@ -99,10 +99,7 @@ func (m *Manager) Replace(ctx context.Context, router adapter.Router, logger log
 		for _, stage := range adapter.ListStartStages {
 			// Providers start after the outbound manager has started endpoints, even
 			// though the endpoint manager's own start stage runs later.
-			last := m.stage
-			if last < adapter.StartStateStart {
-				last = adapter.StartStateStart
-			}
+			last := max(m.stage, adapter.StartStateStart)
 			if stage > last {
 				break
 			}

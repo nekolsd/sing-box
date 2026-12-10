@@ -52,8 +52,10 @@ type stubACMEProvider struct {
 	protos []string
 }
 
-func (p *stubACMEProvider) Start() error                                               { return nil }
-func (p *stubACMEProvider) Close() error                                               { return nil }
+func (p *stubACMEProvider) Start() error { return nil }
+
+func (p *stubACMEProvider) Close() error { return nil }
+
 func (p *stubACMEProvider) GetCertificate(*stdtls.ClientHelloInfo) (*stdtls.Certificate, error) {
 	return nil, nil
 }

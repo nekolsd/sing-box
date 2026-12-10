@@ -28,6 +28,7 @@ import (
 	M "github.com/sagernet/sing/common/metadata"
 	N "github.com/sagernet/sing/common/network"
 	"github.com/sagernet/sing/service"
+
 	"github.com/stretchr/testify/require"
 )
 
@@ -183,7 +184,7 @@ func TestLocalProviderUpdatesWithoutReplacingBoxComponents(t *testing.T) {
 	content := func(port int) []byte {
 		return []byte(fmt.Sprintf(`{"outbounds":[{"type":"socks","tag":"stable","server":"127.0.0.1","server_port":9},{"type":"socks","tag":"changed","server":"127.0.0.1","server_port":%d}]}`, port))
 	}
-	require.NoError(t, os.WriteFile(path, content(10), 0600))
+	require.NoError(t, os.WriteFile(path, content(10), 0o600))
 	ctx := include.Context(context.Background())
 	options, err := json.UnmarshalExtendedContext[option.Options](ctx, []byte(fmt.Sprintf(`{
  "log":{"disabled":true},
@@ -201,7 +202,7 @@ func TestLocalProviderUpdatesWithoutReplacingBoxComponents(t *testing.T) {
 	previous, _ := manager.Outbound("p/changed")
 	require.Equal(t, []string{"p/stable", "p/changed"}, group.(adapter.OutboundGroup).All())
 	for _, port := range []int{11, 12, 13} {
-		require.NoError(t, os.WriteFile(path, content(port), 0600))
+		require.NoError(t, os.WriteFile(path, content(port), 0o600))
 		require.Eventually(t, func() bool { current, ok := manager.Outbound("p/changed"); return ok && current != previous }, 3*time.Second, 10*time.Millisecond)
 		previous, _ = manager.Outbound("p/changed")
 		same, _ := manager.Outbound("p/stable")

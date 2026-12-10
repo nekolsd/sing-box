@@ -395,6 +395,7 @@ func (c *trackingPacketConn) Close() error {
 	c.closed.Store(true)
 	return nil
 }
+
 func (*trackingPacketConn) LocalAddr() net.Addr              { return &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)} }
 func (*trackingPacketConn) SetDeadline(time.Time) error      { return nil }
 func (*trackingPacketConn) SetReadDeadline(time.Time) error  { return nil }

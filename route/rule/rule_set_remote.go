@@ -361,7 +361,7 @@ func (s *RemoteRuleSet) saveCacheFile(content []byte) error {
 	)
 	baseName := filepath.Base(s.path)
 	stamp := time.Now().UnixNano()
-	for attempt := 0; attempt < 16; attempt++ {
+	for attempt := range 16 {
 		candidate := filepath.Join(dir, "."+baseName+"."+strconv.FormatInt(stamp+int64(attempt), 36)+".tmp")
 		tmpFile, err = filemanager.OpenFile(s.ctx, candidate, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
 		if err == nil {

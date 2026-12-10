@@ -520,10 +520,15 @@ func (c *echoMemoryPacketConn) WriteTo(p []byte, _ net.Addr) (int, error) {
 	return len(p), nil
 }
 
-func (c *echoMemoryPacketConn) Close() error                       { return nil }
-func (c *echoMemoryPacketConn) LocalAddr() net.Addr                { return &net.UDPAddr{} }
-func (c *echoMemoryPacketConn) SetDeadline(t time.Time) error      { c.readDeadline, c.writeDeadline = t, t; return nil }
-func (c *echoMemoryPacketConn) SetReadDeadline(t time.Time) error  { c.readDeadline = t; return nil }
+func (c *echoMemoryPacketConn) Close() error        { return nil }
+func (c *echoMemoryPacketConn) LocalAddr() net.Addr { return &net.UDPAddr{} }
+func (c *echoMemoryPacketConn) SetDeadline(t time.Time) error {
+	c.readDeadline, c.writeDeadline = t, t
+	return nil
+}
+
+func (c *echoMemoryPacketConn) SetReadDeadline(t time.Time) error { c.readDeadline = t; return nil }
+
 func (c *echoMemoryPacketConn) SetWriteDeadline(t time.Time) error { c.writeDeadline = t; return nil }
 
 func TestQUICProxyLazyPacketConnClearDeadlineAfterInit(t *testing.T) {

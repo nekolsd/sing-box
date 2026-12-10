@@ -77,7 +77,7 @@ func NewOutbound(ctx context.Context, router adapter.Router, logger log.ContextL
 
 	outbound.clientOptions = anytls.ClientOptions{
 		Password:                 options.Password,
-		ClientMetadata:           common.Ptr(clientMetadataOrDefault(options.ClientMetadata)),
+		ClientMetadata:           new(clientMetadataOrDefault(options.ClientMetadata)),
 		DisableReuse:             options.DisableReuse,
 		DialOut:                  outbound.dialOut,
 		IdleSessionCheckInterval: options.IdleSessionCheckInterval.Build(),

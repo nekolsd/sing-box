@@ -65,8 +65,8 @@ func (g *LifecycleGroup) Close() error {
 	defer g.access.Unlock()
 	g.closed = true
 	var err error
-	for i := len(g.order) - 1; i >= 0; i-- {
-		err = E.Errors(err, g.scopes[g.order[i]].Close())
+	for _, item := range slices.Backward(g.order) {
+		err = E.Errors(err, g.scopes[item].Close())
 	}
 	g.scopes = nil
 	g.order = nil

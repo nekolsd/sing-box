@@ -14,6 +14,7 @@ import (
 	"github.com/sagernet/sing/common/json/badoption"
 	"github.com/sagernet/sing/common/logger"
 	"github.com/sagernet/sing/service"
+
 	"github.com/stretchr/testify/require"
 )
 
@@ -112,10 +113,8 @@ func TestClashModeItemSnapshotConsistencyUnderConcurrentSetMode(t *testing.T) {
 
 	var wg sync.WaitGroup
 	done := make(chan struct{})
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		for i := 0; i < 5000; i++ {
+	wg.Go(func() {
+		for i := range 5000 {
 			if i%2 == 0 {
 				manager.SetMode("Global")
 			} else {
@@ -123,7 +122,7 @@ func TestClashModeItemSnapshotConsistencyUnderConcurrentSetMode(t *testing.T) {
 			}
 		}
 		close(done)
-	}()
+	})
 
 	var metadata adapter.InboundContext
 	for {

@@ -11,7 +11,6 @@ import (
 	"github.com/sagernet/sing-box/common/tls"
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/option"
-	"github.com/sagernet/sing/common"
 	"github.com/sagernet/sing/common/json/badoption"
 	"github.com/sagernet/sing/common/logger"
 	"github.com/sagernet/sing/service"
@@ -33,28 +32,28 @@ func TestOverrideAnyTLSOptions(t *testing.T) {
 		},
 		{
 			name:                   "preserve value",
-			clientMetadata:         common.Ptr("original-client/1.0"),
+			clientMetadata:         new("original-client/1.0"),
 			disableReuse:           true,
-			expectedClientMetadata: common.Ptr("original-client/1.0"),
+			expectedClientMetadata: new("original-client/1.0"),
 			expectedDisableReuse:   true,
 		},
 		{
 			name:           "clear",
-			clientMetadata: common.Ptr("original-client/1.0"),
+			clientMetadata: new("original-client/1.0"),
 			disableReuse:   true,
 			override: &option.OverrideAnyTLSOptions{
-				ClientMetadata: common.Ptr(""),
-				DisableReuse:   common.Ptr(false),
+				ClientMetadata: new(""),
+				DisableReuse:   new(false),
 			},
-			expectedClientMetadata: common.Ptr(""),
+			expectedClientMetadata: new(""),
 		},
 		{
 			name: "replace",
 			override: &option.OverrideAnyTLSOptions{
-				ClientMetadata: common.Ptr("custom-client/1.0"),
-				DisableReuse:   common.Ptr(true),
+				ClientMetadata: new("custom-client/1.0"),
+				DisableReuse:   new(true),
 			},
-			expectedClientMetadata: common.Ptr("custom-client/1.0"),
+			expectedClientMetadata: new("custom-client/1.0"),
 			expectedDisableReuse:   true,
 		},
 	}
@@ -88,7 +87,7 @@ func TestOverrideTLSOptionCertificatePinAndConflicts(t *testing.T) {
 			},
 		},
 	}}, nil, &option.OverrideTLSOptions{
-		CertificatePinSHA256: common.Ptr(pin),
+		CertificatePinSHA256: new(pin),
 	}, nil, nil, "")
 	tlsOpts := outbounds[0].Options.(*option.TrojanOutboundOptions).TLS
 	require.Equal(t, pin, tlsOpts.CertificatePinSHA256)
@@ -108,14 +107,14 @@ func TestOverrideTLSOptionCertificatePinAndConflicts(t *testing.T) {
 			},
 		},
 	}}, nil, &option.OverrideTLSOptions{
-		CertificatePinSHA256: common.Ptr(pin),
+		CertificatePinSHA256: new(pin),
 	}, nil, nil, "")
 	_, err = tls.NewClient(context.Background(), logger.NOP(), "example.com", *conflictOutbounds[0].Options.(*option.TrojanOutboundOptions).TLS)
 	require.ErrorContains(t, err, "conflict")
 
 	// Disabling TLS via override clears TLS options cleanly.
 	disabled := overrideTLSOption(&option.OutboundTLSOptions{Enabled: true, ServerName: "example.com"}, &option.OverrideTLSOptions{
-		Enabled: common.Ptr(false),
+		Enabled: new(false),
 	})
 	require.Equal(t, &option.OutboundTLSOptions{}, disabled)
 }
@@ -300,16 +299,16 @@ func TestOverrideEndpoints(t *testing.T) {
 			name:            "explicit true overrides false and dialer override applies",
 			initialOnDemand: false,
 			overrideDialer: &option.OverrideDialerOptions{
-				BindInterface: common.Ptr("en0"),
+				BindInterface: new("en0"),
 			},
-			overrideEP:    &option.OverrideEndpointOptions{OnDemand: common.Ptr(true)},
+			overrideEP:    &option.OverrideEndpointOptions{OnDemand: new(true)},
 			wantOnDemand:  true,
 			wantBindIface: "en0",
 		},
 		{
 			name:            "explicit false overrides true",
 			initialOnDemand: true,
-			overrideEP:      &option.OverrideEndpointOptions{OnDemand: common.Ptr(false)},
+			overrideEP:      &option.OverrideEndpointOptions{OnDemand: new(false)},
 			wantOnDemand:    false,
 			wantBindIface:   "eth0",
 		},
@@ -400,15 +399,15 @@ func TestParseSubscriptionEndpointsIgnoreOverrideTLS(t *testing.T) {
 	outbounds, endpoints, err := ParseSubscription(
 		ctx,
 		payload,
-		&option.OverrideDialerOptions{BindInterface: common.Ptr("en0")},
+		&option.OverrideDialerOptions{BindInterface: new("en0")},
 		&option.OverrideTLSOptions{
-			Enabled:              common.Ptr(false),
-			ServerName:           common.Ptr("override.example.com"),
-			Insecure:             common.Ptr(true),
-			CertificatePinSHA256: common.Ptr(strings.Repeat("ab", 32)),
+			Enabled:              new(false),
+			ServerName:           new("override.example.com"),
+			Insecure:             new(true),
+			CertificatePinSHA256: new(strings.Repeat("ab", 32)),
 		},
 		nil,
-		&option.OverrideEndpointOptions{OnDemand: common.Ptr(true)},
+		&option.OverrideEndpointOptions{OnDemand: new(true)},
 		"sub",
 	)
 	require.NoError(t, err)
@@ -486,10 +485,10 @@ func TestOverrideEndpointsPreservesExternalDetour(t *testing.T) {
 	_, endpoints, err := ParseSubscription(
 		ctx,
 		payload,
-		&option.OverrideDialerOptions{Detour: common.Ptr("fallback-egress")},
+		&option.OverrideDialerOptions{Detour: new("fallback-egress")},
 		nil,
 		nil,
-		&option.OverrideEndpointOptions{OnDemand: common.Ptr(true)},
+		&option.OverrideEndpointOptions{OnDemand: new(true)},
 		"sub",
 	)
 	require.NoError(t, err)

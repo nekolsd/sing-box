@@ -13,6 +13,7 @@ import (
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing/service"
+
 	"github.com/stretchr/testify/require"
 )
 
@@ -62,7 +63,6 @@ func TestRestartFlushesThenClosesBeforeExec(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("restart did not follow shutdown")
 	}
-
 }
 
 func TestRestartPreflightFailureDoesNotClose(t *testing.T) {
