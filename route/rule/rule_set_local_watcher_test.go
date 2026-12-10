@@ -226,7 +226,7 @@ func TestLocalRuleSetSerializesReloadIfChangedAndUpdateOnce(t *testing.T) {
 
 	var largeB strings.Builder
 	largeB.WriteString(`{"version":3,"rules":[{"domain":[`)
-	for i := 0; i < 2000; i++ {
+	for i := range 2000 {
 		if i > 0 {
 			largeB.WriteByte(',')
 		}
@@ -249,14 +249,12 @@ func TestLocalRuleSetSerializesReloadIfChangedAndUpdateOnce(t *testing.T) {
 	}
 	rs.IncRef()
 
-	for round := 0; round < 5; round++ {
+	for round := range 5 {
 		writeAtomic(contentB)
 		var wg sync.WaitGroup
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			rs.reloadIfChanged()
-		}()
+		})
 		writeAtomic(contentC)
 		rs.updateOnce()
 		wg.Wait()

@@ -99,8 +99,7 @@ func TestListenerAcceptDoesNotBlockOnStalledClientAndClosesOnTimeout(t *testing.
 	_ = stalledClient.SetReadDeadline(time.Now().Add(2 * time.Second))
 	_, readErr := stalledClient.Read(buf)
 	require.Error(t, readErr, "stalled client socket must be closed by server after header timeout")
-	var netErr net.Error
-	if errors.As(readErr, &netErr) {
+	if netErr, ok := errors.AsType[net.Error](readErr); ok {
 		require.False(t, netErr.Timeout(), "client read timed out instead of observing server close: %v", readErr)
 	}
 }
@@ -253,8 +252,7 @@ func TestListenerCloseCancelsPendingHeaderReads(t *testing.T) {
 	_ = stalledClient.SetReadDeadline(time.Now().Add(time.Second))
 	_, readErr := stalledClient.Read(buf)
 	require.Error(t, readErr)
-	var netErr net.Error
-	if errors.As(readErr, &netErr) {
+	if netErr, ok := errors.AsType[net.Error](readErr); ok {
 		require.False(t, netErr.Timeout(), "pending socket was not closed on Listener.Close: %v", readErr)
 	}
 }
@@ -281,8 +279,10 @@ func (l *countingListener) Accept() (net.Conn, error) {
 	return conn, nil
 }
 
-func (l *countingListener) Close() error   { return nil }
-func (l *countingListener) Addr() net.Addr { return &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 12345} }
+func (l *countingListener) Close() error { return nil }
+func (l *countingListener) Addr() net.Addr {
+	return &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 12345}
+}
 
 func TestListenerBoundsInFlightWhenAcceptPaused(t *testing.T) {
 	inner := &countingListener{ch: make(chan net.Conn, 5)}

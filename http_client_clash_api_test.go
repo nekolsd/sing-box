@@ -34,7 +34,7 @@ func TestExternalUIHTTPClientValidation(t *testing.T) {
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			dir := t.TempDir()
-			require.NoError(t, os.WriteFile(filepath.Join(dir, "index.html"), []byte("cached"), 0600))
+			require.NoError(t, os.WriteFile(filepath.Join(dir, "index.html"), []byte("cached"), 0o600))
 			fields := testCase.clientFields
 			if testCase.controller {
 				fields += `,"external_controller":"127.0.0.1:0"`

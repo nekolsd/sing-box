@@ -43,22 +43,22 @@ var (
 
 type ClientEndpoint struct {
 	endpointBase
-	ctx                 context.Context
-	loopContext         context.Context
-	cancelLoop          context.CancelFunc
+	ctx                  context.Context
+	loopContext          context.Context
+	cancelLoop           context.CancelFunc
 	dnsRouter            adapter.DNSRouter
 	queryOptions         adapter.DNSQueryOptions
 	innerDNSQueryOptions adapter.DNSQueryOptions
 	server               string
-	client              *ikev2.Client
-	deviceOptions       *device.Options
-	device              device.Device
-	onDemand            bool
-	stateAccess         sync.Mutex
-	state               atomic.Pointer[clientState]
-	dnsTransport        *DNSTransport
-	deviceStarted       bool
-	deviceConfiguration device.Configuration
+	client               *ikev2.Client
+	deviceOptions        *device.Options
+	device               device.Device
+	onDemand             bool
+	stateAccess          sync.Mutex
+	state                atomic.Pointer[clientState]
+	dnsTransport         *DNSTransport
+	deviceStarted        bool
+	deviceConfiguration  device.Configuration
 }
 
 type clientState struct {
@@ -83,13 +83,13 @@ func NewClientEndpoint(ctx context.Context, router adapter.Router, logger log.Co
 			system:  options.System,
 			network: service.FromContext[adapter.NetworkManager](ctx),
 		},
-		ctx:         ctx,
-		loopContext: loopContext,
-		cancelLoop:  cancelLoop,
+		ctx:                  ctx,
+		loopContext:          loopContext,
+		cancelLoop:           cancelLoop,
 		dnsRouter:            service.FromContext[adapter.DNSRouter](ctx),
 		innerDNSQueryOptions: innerDNSQueryOptions,
 		server:               options.Server,
-		onDemand:    options.OnDemand,
+		onDemand:             options.OnDemand,
 	}
 	clientEndpoint.state.Store(new(clientState))
 	success := false

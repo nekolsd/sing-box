@@ -14,6 +14,7 @@ import (
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing-tun"
 	"github.com/sagernet/sing/common/control"
+
 	"golang.org/x/sys/unix"
 )
 
@@ -99,6 +100,7 @@ type redirectListenerFailurePlatform struct {
 func (p *redirectListenerFailurePlatform) CreateAutoRedirectListener(bool) (int, error) {
 	return p.fd, p.listenerErr
 }
+
 func (p *redirectListenerFailurePlatform) CreateAutoRedirect(options adapter.AutoRedirectOptions) (adapter.AutoRedirectSession, error) {
 	p.createCalled = true
 	fd, err := options.RedirectListenerFileDescriptor()

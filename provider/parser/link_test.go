@@ -7,7 +7,6 @@ import (
 
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/option"
-	"github.com/sagernet/sing/common"
 
 	"github.com/stretchr/testify/require"
 )
@@ -296,19 +295,19 @@ func TestParseSubscriptionHysteria2DisableSNIOverride(t *testing.T) {
 		{
 			name:           "explicit false overrides link disable_sni=1",
 			link:           enabledLink,
-			override:       &option.OverrideTLSOptions{DisableSNI: common.Ptr(false)},
+			override:       &option.OverrideTLSOptions{DisableSNI: new(false)},
 			wantDisableSNI: false,
 		},
 		{
 			name:           "explicit true overrides unset link",
 			link:           unsetLink,
-			override:       &option.OverrideTLSOptions{DisableSNI: common.Ptr(true)},
+			override:       &option.OverrideTLSOptions{DisableSNI: new(true)},
 			wantDisableSNI: true,
 		},
 		{
 			name:           "explicit true overrides link disable_sni=0",
 			link:           disabledLink,
-			override:       &option.OverrideTLSOptions{DisableSNI: common.Ptr(true)},
+			override:       &option.OverrideTLSOptions{DisableSNI: new(true)},
 			wantDisableSNI: true,
 		},
 	}

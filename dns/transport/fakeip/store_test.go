@@ -77,9 +77,9 @@ type failingResetCacheFile struct {
 	resetErr error
 }
 
-func (f *failingResetCacheFile) StoreFakeIP() bool                   { return true }
+func (f *failingResetCacheFile) StoreFakeIP() bool                       { return true }
 func (f *failingResetCacheFile) FakeIPMetadata() *adapter.FakeIPMetadata { return f.metadata }
-func (f *failingResetCacheFile) FakeIPReset() error                  { return f.resetErr }
+func (f *failingResetCacheFile) FakeIPReset() error                      { return f.resetErr }
 
 func TestStoreStartPropagatesResetErrorOnPoolChange(t *testing.T) {
 	t.Parallel()

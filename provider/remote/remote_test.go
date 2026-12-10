@@ -21,7 +21,6 @@ import (
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing-box/option"
 	"github.com/sagernet/sing-box/protocol/trojan"
-	"github.com/sagernet/sing/common"
 	"github.com/sagernet/sing/common/json/badoption"
 	M "github.com/sagernet/sing/common/metadata"
 	"github.com/sagernet/sing/service"
@@ -149,7 +148,7 @@ func TestProviderRemoteCacheReappliesOverridesAndFilters(t *testing.T) {
 				URL:         server.URL,
 				Path:        cachePath,
 				Include:     (*badoption.Regexp)(regexp.MustCompile("^alpha$")),
-				OverrideTLS: &option.OverrideTLSOptions{Insecure: common.Ptr(true)},
+				OverrideTLS: &option.OverrideTLSOptions{Insecure: new(true)},
 			})
 			require.NoError(t, err)
 			p1 := p1Iface.(*ProviderRemote)
@@ -166,7 +165,7 @@ func TestProviderRemoteCacheReappliesOverridesAndFilters(t *testing.T) {
 				URL:         server.URL,
 				Path:        cachePath,
 				Include:     (*badoption.Regexp)(regexp.MustCompile("^beta$")),
-				OverrideTLS: &option.OverrideTLSOptions{Insecure: common.Ptr(false)},
+				OverrideTLS: &option.OverrideTLSOptions{Insecure: new(false)},
 			})
 			require.NoError(t, err)
 			p2 := p2Iface.(*ProviderRemote)
@@ -247,8 +246,8 @@ func TestProviderRemoteCacheReappliesEndpointOverride(t *testing.T) {
 			p1Iface, err := NewProviderRemote(ctx1, nil, log.NewNOPFactory(), "sub", option.ProviderRemoteOptions{
 				URL:              server.URL,
 				Path:             cachePath,
-				OverrideEndpoint: &option.OverrideEndpointOptions{OnDemand: common.Ptr(false)},
-				OverrideTLS:      &option.OverrideTLSOptions{Insecure: common.Ptr(true)},
+				OverrideEndpoint: &option.OverrideEndpointOptions{OnDemand: new(false)},
+				OverrideTLS:      &option.OverrideTLSOptions{Insecure: new(true)},
 			})
 			require.NoError(t, err)
 			p1 := p1Iface.(*ProviderRemote)
@@ -280,7 +279,7 @@ func TestProviderRemoteCacheReappliesEndpointOverride(t *testing.T) {
 			p3Iface, err := NewProviderRemote(ctx3, nil, log.NewNOPFactory(), "sub", option.ProviderRemoteOptions{
 				URL:              server.URL,
 				Path:             cachePath,
-				OverrideEndpoint: &option.OverrideEndpointOptions{OnDemand: common.Ptr(false)},
+				OverrideEndpoint: &option.OverrideEndpointOptions{OnDemand: new(false)},
 			})
 			require.NoError(t, err)
 			p3 := p3Iface.(*ProviderRemote)

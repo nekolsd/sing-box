@@ -42,18 +42,14 @@ func TestManagerSetModeSerializesPersistenceOrder(t *testing.T) {
 	manager := NewManager(ctx, log.NewNOPFactory().Logger(), "Rule", []string{"Rule", "Global", "Direct"})
 
 	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		manager.SetMode("Global")
-	}()
+	})
 	<-cache.firstStarted
 
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		manager.SetMode("Direct")
-	}()
+	})
 
 	close(cache.releaseFirst)
 	wg.Wait()

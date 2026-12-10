@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/sagernet/sing-box/schema"
-	"github.com/sagernet/sing/common"
 	"github.com/sagernet/sing/common/json"
 	"github.com/sagernet/sing/service"
 
@@ -42,8 +41,8 @@ func TestProviderOverrideEndpointJSON(t *testing.T) {
 	}{
 		{name: "absent", wantNil: true},
 		{name: "empty", override: `,"override_endpoint":{}`},
-		{name: "true", override: `,"override_endpoint":{"on_demand":true}`, wantVal: common.Ptr(true)},
-		{name: "false", override: `,"override_endpoint":{"on_demand":false}`, wantVal: common.Ptr(false)},
+		{name: "true", override: `,"override_endpoint":{"on_demand":true}`, wantVal: new(true)},
+		{name: "false", override: `,"override_endpoint":{"on_demand":false}`, wantVal: new(false)},
 	}
 	for _, tc := range testCases {
 		t.Run("local/"+tc.name, func(t *testing.T) {

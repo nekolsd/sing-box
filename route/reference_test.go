@@ -143,17 +143,17 @@ type testIdleDNSTransport struct {
 	keepIdle atomic.Bool
 }
 
-func (t *testIdleDNSTransport) Type() string                           { return "test" }
-func (t *testIdleDNSTransport) Tag() string                            { return t.tag }
-func (t *testIdleDNSTransport) Dependencies() []string                 { return nil }
+func (t *testIdleDNSTransport) Type() string                                   { return "test" }
+func (t *testIdleDNSTransport) Tag() string                                    { return t.tag }
+func (t *testIdleDNSTransport) Dependencies() []string                         { return nil }
 func (t *testIdleDNSTransport) Start(adapter.StartStage, *adapter.Scope) error { return nil }
-func (t *testIdleDNSTransport) Close() error                           { return nil }
-func (t *testIdleDNSTransport) Reset()                                 {}
+func (t *testIdleDNSTransport) Close() error                                   { return nil }
+func (t *testIdleDNSTransport) Reset()                                         {}
 func (t *testIdleDNSTransport) Exchange(context.Context, *dns.Msg) (*dns.Msg, error) {
 	return nil, nil
 }
-func (t *testIdleDNSTransport) CloseIdleConnections()             {}
-func (t *testIdleDNSTransport) SetKeepIdleConnections(keep bool)  { t.keepIdle.Store(keep) }
+func (t *testIdleDNSTransport) CloseIdleConnections()            {}
+func (t *testIdleDNSTransport) SetKeepIdleConnections(keep bool) { t.keepIdle.Store(keep) }
 
 type testRefDNSTransportManager struct {
 	adapter.DNSTransportManager
@@ -186,13 +186,17 @@ type testRefServiceManager struct{ adapter.ServiceManager }
 
 func (*testRefServiceManager) Services() []adapter.Service { return nil }
 
-type testRefCertManager struct{ adapter.CertificateProviderManager }
+type testRefCertManager struct {
+	adapter.CertificateProviderManager
+}
 
 func (*testRefCertManager) CertificateProviders() []adapter.CertificateProviderService { return nil }
 
 type testRefNetworkManager struct{ adapter.NetworkManager }
 
-func (*testRefNetworkManager) DefaultOptions() adapter.NetworkOptions { return adapter.NetworkOptions{} }
+func (*testRefNetworkManager) DefaultOptions() adapter.NetworkOptions {
+	return adapter.NetworkOptions{}
+}
 
 type testRefHTTPClientManager struct{ adapter.HTTPClientManager }
 

@@ -41,15 +41,15 @@ var _ adapter.Provider = (*ProviderRemote)(nil)
 
 type ProviderRemote struct {
 	provider.Adapter
-	ctx              context.Context
-	fetchAccess      sync.Mutex
-	workers          sync.WaitGroup
-	cancel           context.CancelFunc
-	logger           log.ContextLogger
-	outbound         adapter.OutboundManager
-	provider         adapter.ProviderManager
-	cacheFile        adapter.CacheFile
-	httpClient       *http.Client
+	ctx                 context.Context
+	fetchAccess         sync.Mutex
+	workers             sync.WaitGroup
+	cancel              context.CancelFunc
+	logger              log.ContextLogger
+	outbound            adapter.OutboundManager
+	provider            adapter.ProviderManager
+	cacheFile           adapter.CacheFile
+	httpClient          *http.Client
 	hash                hash.HashType
 	infoMu              sync.RWMutex
 	lastEtag            string
@@ -58,7 +58,7 @@ type ProviderRemote struct {
 	hasSubscriptionInfo bool
 	subscriptionInfo    adapter.SubscriptionInfo
 	ticker              *time.Ticker
-	updating         atomic.Bool
+	updating            atomic.Bool
 
 	httpClientOptions *option.HTTPClientOptions
 	downloadDetour    string
@@ -197,8 +197,7 @@ func (s *ProviderRemote) StartContext(ctx context.Context, startContext *adapter
 		return err
 	}
 	s.ticker = time.NewTicker(s.updateInterval)
-	s.workers.Add(1)
-	go func() { defer s.workers.Done(); s.loopUpdate() }()
+	s.workers.Go(func() { ; s.loopUpdate() })
 	s.UpdateGroups()
 	return nil
 }

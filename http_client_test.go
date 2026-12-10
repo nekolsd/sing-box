@@ -66,13 +66,11 @@ func TestDefaultHTTPClientBeforeStart(t *testing.T) {
 			require.Empty(t, reports.snapshot())
 			// Starting concurrently with lookups must not race or replace the selected transport.
 			var wg sync.WaitGroup
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
+			wg.Go(func() {
 				for range 20 {
 					manager.DefaultTransport()
 				}
-			}()
+			})
 			err := instance.Start()
 			wg.Wait()
 			require.NoError(t, err)

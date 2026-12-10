@@ -40,13 +40,13 @@ var (
 
 type ServerEndpoint struct {
 	endpointBase
-	ctx            context.Context
-	cancelLoop     context.CancelFunc
-	options        option.IKEv2ServerEndpointOptions
-	dnsRouter      adapter.DNSRouter
-	serverOptions  ikev2.ServerOptions
-	server         *ikev2.Server
-	device         device.Device
+	ctx                  context.Context
+	cancelLoop           context.CancelFunc
+	options              option.IKEv2ServerEndpointOptions
+	dnsRouter            adapter.DNSRouter
+	serverOptions        ikev2.ServerOptions
+	server               *ikev2.Server
+	device               device.Device
 	localAddresses       []netip.Prefix
 	started              atomic.Bool
 	innerDNSQueryOptions adapter.DNSQueryOptions
@@ -66,9 +66,9 @@ func NewServerEndpoint(ctx context.Context, router adapter.Router, logger log.Co
 			system:  options.System,
 			network: service.FromContext[adapter.NetworkManager](ctx),
 		},
-		ctx:            ctx,
-		cancelLoop:     cancelLoop,
-		options:        options,
+		ctx:                  ctx,
+		cancelLoop:           cancelLoop,
+		options:              options,
 		dnsRouter:            service.FromContext[adapter.DNSRouter](ctx),
 		localAddresses:       options.Address,
 		innerDNSQueryOptions: innerDNSQueryOptions,

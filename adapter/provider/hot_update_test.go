@@ -20,6 +20,7 @@ import (
 	"github.com/sagernet/sing-box/option"
 	M "github.com/sagernet/sing/common/metadata"
 	"github.com/sagernet/sing/service"
+
 	"github.com/stretchr/testify/require"
 )
 
@@ -56,6 +57,7 @@ func (n *testNode) Start(stage adapter.StartStage, scope *adapter.Scope) error {
 	}
 	return nil
 }
+
 func (n *testNode) DialContext(context.Context, string, M.Socksaddr) (net.Conn, error) {
 	if n.closes.Load() != 0 {
 		return nil, net.ErrClosed
@@ -67,6 +69,7 @@ func (n *testNode) DialContext(context.Context, string, M.Socksaddr) (net.Conn, 
 	go func() { defer server.Close(); io.Copy(server, server) }()
 	return client, nil
 }
+
 func (*testNode) ListenPacket(context.Context, M.Socksaddr) (net.PacketConn, error) {
 	return nil, errors.New("unsupported")
 }

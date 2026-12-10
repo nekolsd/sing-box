@@ -100,6 +100,7 @@ func TestLoadBalanceDialQUICFailureTriggersHealthCheck(t *testing.T) {
 
 	// Wait for the in-flight health check lock to release before testing ListenPacket.
 	lbGroup.checking.Lock()
+	//nolint:staticcheck // SA2001: synchronize with in-flight health check lock release
 	lbGroup.checking.Unlock()
 
 	_, err = balance.ListenPacket(t.Context(), M.ParseSocksaddr("target.example:443"))
@@ -110,5 +111,6 @@ func TestLoadBalanceDialQUICFailureTriggersHealthCheck(t *testing.T) {
 		t.Fatal("expected immediate health check after QUIC TLS alert on ListenPacket")
 	}
 	lbGroup.checking.Lock()
+	//nolint:staticcheck // SA2001: synchronize with in-flight health check lock release
 	lbGroup.checking.Unlock()
 }

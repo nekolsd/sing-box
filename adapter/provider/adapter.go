@@ -421,6 +421,5 @@ func (a *Adapter) run(fn func()) {
 	if a.closed {
 		return
 	}
-	a.workers.Add(1)
-	go func() { defer a.workers.Done(); fn() }()
+	a.workers.Go(fn)
 }

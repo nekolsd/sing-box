@@ -17,28 +17,37 @@ import (
 )
 
 type stubLocalFileProvider struct {
-	tag          string
-	watchPath    string
-	reloads      atomic.Int32
-	closed       atomic.Bool
-	startErr     error
-	onStart      func()
-	notify       chan struct{}
-	mu           sync.Mutex
-	lastContent  string
+	tag         string
+	watchPath   string
+	reloads     atomic.Int32
+	closed      atomic.Bool
+	startErr    error
+	onStart     func()
+	notify      chan struct{}
+	mu          sync.Mutex
+	lastContent string
 }
 
-func (p *stubLocalFileProvider) Type() string                                           { return "local" }
-func (p *stubLocalFileProvider) Tag() string                                            { return p.tag }
-func (p *stubLocalFileProvider) Outbounds() []adapter.Outbound                          { return nil }
-func (p *stubLocalFileProvider) Outbound(string) (adapter.Outbound, bool)               { return nil, false }
-func (p *stubLocalFileProvider) UpdatedAt() time.Time                                   { return time.Time{} }
-func (p *stubLocalFileProvider) HealthCheck(context.Context) (map[string]uint16, error) { return nil, nil }
+func (p *stubLocalFileProvider) Type() string { return "local" }
+
+func (p *stubLocalFileProvider) Tag() string { return p.tag }
+
+func (p *stubLocalFileProvider) Outbounds() []adapter.Outbound { return nil }
+
+func (p *stubLocalFileProvider) Outbound(string) (adapter.Outbound, bool) { return nil, false }
+
+func (p *stubLocalFileProvider) UpdatedAt() time.Time { return time.Time{} }
+
+func (p *stubLocalFileProvider) HealthCheck(context.Context) (map[string]uint16, error) {
+	return nil, nil
+}
+
 func (p *stubLocalFileProvider) RegisterCallback(adapter.ProviderUpdateCallback) *list.Element[adapter.ProviderUpdateCallback] {
 	return nil
 }
 func (p *stubLocalFileProvider) UnregisterCallback(*list.Element[adapter.ProviderUpdateCallback]) {}
 func (p *stubLocalFileProvider) WatchPath() string                                                { return p.watchPath }
+
 func (p *stubLocalFileProvider) Close() error {
 	p.closed.Store(true)
 	return nil

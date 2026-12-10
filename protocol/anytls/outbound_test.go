@@ -9,7 +9,6 @@ import (
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing-box/option"
-	"github.com/sagernet/sing/common"
 	"github.com/sagernet/sing/common/json"
 	"github.com/sagernet/sing/common/logger"
 
@@ -18,8 +17,8 @@ import (
 
 func TestClientMetadataOrDefault(t *testing.T) {
 	require.Equal(t, anytls.DefaultClientMetadata+" sing-box/"+C.Version, clientMetadataOrDefault(nil))
-	require.Empty(t, clientMetadataOrDefault(common.Ptr("")))
-	require.Equal(t, "custom", clientMetadataOrDefault(common.Ptr("custom")))
+	require.Empty(t, clientMetadataOrDefault(new("")))
+	require.Equal(t, "custom", clientMetadataOrDefault(new("custom")))
 	for _, data := range []string{`{}`, `{"client_metadata":""}`, `{"client_metadata":"custom"}`} {
 		var options option.AnyTLSOutboundOptions
 		require.NoError(t, json.Unmarshal([]byte(data), &options))
@@ -37,7 +36,7 @@ func TestOutboundOptions(t *testing.T) {
 			DialerOptions:               option.DialerOptions{AbstractDialerOptions: option.AbstractDialerOptions{TCPFastOpen: true}},
 			ServerOptions:               option.ServerOptions{Server: "127.0.0.1", ServerPort: 443},
 			OutboundTLSOptionsContainer: option.OutboundTLSOptionsContainer{TLS: &option.OutboundTLSOptions{Enabled: true}},
-			Password:                    "password", DisableReuse: disableReuse, ClientMetadata: common.Ptr(""),
+			Password:                    "password", DisableReuse: disableReuse, ClientMetadata: new(""),
 		})
 		require.NoError(t, err)
 		outbound := created.(*Outbound)

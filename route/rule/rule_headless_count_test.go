@@ -70,7 +70,7 @@ func ruleCountTestRule(options option.DefaultHeadlessRule) option.HeadlessRule {
 
 func ruleCountTestPrefixes(prefixes ...string) badoption.Listable[*badoption.Prefixable] {
 	return common.Map(prefixes, func(it string) *badoption.Prefixable {
-		return common.Ptr(badoption.Prefixable(netip.MustParsePrefix(it)))
+		return new(badoption.Prefixable(netip.MustParsePrefix(it)))
 	})
 }
 

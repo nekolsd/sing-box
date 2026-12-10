@@ -24,11 +24,18 @@ type blockingDelayOutbound struct {
 	started chan struct{}
 }
 
-func (o *blockingDelayOutbound) Type() string                                                      { return C.TypeDirect }
-func (o *blockingDelayOutbound) Tag() string                                                       { return o.tag }
-func (o *blockingDelayOutbound) Network() []string                                                 { return []string{N.NetworkTCP} }
-func (o *blockingDelayOutbound) Dependencies() []string                                            { return nil }
-func (o *blockingDelayOutbound) ListenPacket(context.Context, M.Socksaddr) (net.PacketConn, error) { return nil, net.ErrClosed }
+func (o *blockingDelayOutbound) Type() string { return C.TypeDirect }
+
+func (o *blockingDelayOutbound) Tag() string { return o.tag }
+
+func (o *blockingDelayOutbound) Network() []string { return []string{N.NetworkTCP} }
+
+func (o *blockingDelayOutbound) Dependencies() []string { return nil }
+
+func (o *blockingDelayOutbound) ListenPacket(context.Context, M.Socksaddr) (net.PacketConn, error) {
+	return nil, net.ErrClosed
+}
+
 func (o *blockingDelayOutbound) DialContext(ctx context.Context, _ string, _ M.Socksaddr) (net.Conn, error) {
 	select {
 	case o.started <- struct{}{}:
@@ -46,17 +53,31 @@ type fakeDelayURLTestGroup struct {
 
 var _ adapter.URLTestGroup = (*fakeDelayURLTestGroup)(nil)
 
-func (g *fakeDelayURLTestGroup) Type() string                                                      { return C.TypeURLTest }
-func (g *fakeDelayURLTestGroup) Tag() string                                                       { return g.tag }
-func (g *fakeDelayURLTestGroup) Network() []string                                                 { return []string{N.NetworkTCP} }
-func (g *fakeDelayURLTestGroup) Dependencies() []string                                            { return g.members }
-func (g *fakeDelayURLTestGroup) DialContext(context.Context, string, M.Socksaddr) (net.Conn, error) { return nil, net.ErrClosed }
-func (g *fakeDelayURLTestGroup) ListenPacket(context.Context, M.Socksaddr) (net.PacketConn, error)  { return nil, net.ErrClosed }
-func (g *fakeDelayURLTestGroup) Selected(string) adapter.Outbound                                  { return nil }
-func (g *fakeDelayURLTestGroup) All() []string                                                     { return g.members }
-func (g *fakeDelayURLTestGroup) AttachConnection(io.Closer) func()                                 { return func() {} }
-func (g *fakeDelayURLTestGroup) URLTest(context.Context) (map[string]uint16, error)                { return nil, nil }
-func (g *fakeDelayURLTestGroup) PerformUpdateCheck()                                               { g.updateChecks.Add(1) }
+func (g *fakeDelayURLTestGroup) Type() string { return C.TypeURLTest }
+
+func (g *fakeDelayURLTestGroup) Tag() string { return g.tag }
+
+func (g *fakeDelayURLTestGroup) Network() []string { return []string{N.NetworkTCP} }
+
+func (g *fakeDelayURLTestGroup) Dependencies() []string { return g.members }
+
+func (g *fakeDelayURLTestGroup) DialContext(context.Context, string, M.Socksaddr) (net.Conn, error) {
+	return nil, net.ErrClosed
+}
+
+func (g *fakeDelayURLTestGroup) ListenPacket(context.Context, M.Socksaddr) (net.PacketConn, error) {
+	return nil, net.ErrClosed
+}
+
+func (g *fakeDelayURLTestGroup) Selected(string) adapter.Outbound { return nil }
+
+func (g *fakeDelayURLTestGroup) All() []string { return g.members }
+
+func (g *fakeDelayURLTestGroup) AttachConnection(io.Closer) func() { return func() {} }
+
+func (g *fakeDelayURLTestGroup) URLTest(context.Context) (map[string]uint16, error) { return nil, nil }
+
+func (g *fakeDelayURLTestGroup) PerformUpdateCheck() { g.updateChecks.Add(1) }
 
 type fakeDelayOutboundManager struct {
 	adapter.OutboundManager

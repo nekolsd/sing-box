@@ -13,7 +13,6 @@ import (
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing-box/option"
-	"github.com/sagernet/sing/common"
 	"github.com/sagernet/sing/common/json/badoption"
 	M "github.com/sagernet/sing/common/metadata"
 	N "github.com/sagernet/sing/common/network"
@@ -32,7 +31,7 @@ func TestInboundSimpleObfs(t *testing.T) {
 				scope := adapter.NewScope(ctx, logger)
 				t.Cleanup(func() { require.NoError(t, scope.Close()) })
 				options := option.ShadowsocksInboundOptions{
-					ListenOptions: option.ListenOptions{Listen: common.Ptr(badoption.Addr(netip.MustParseAddr("127.0.0.1")))},
+					ListenOptions: option.ListenOptions{Listen: new(badoption.Addr(netip.MustParseAddr("127.0.0.1")))},
 					Network:       N.NetworkTCP,
 					Method:        "2022-blake3-aes-128-gcm",
 					Password:      serverKey,

@@ -144,8 +144,8 @@ func overrideEndpoints(endpoints []option.Endpoint, overrideDialerOptions *optio
 	parsedEndpoints := make([]option.Endpoint, 0, len(endpoints))
 	for _, ep := range endpoints {
 		var (
-			dialerOptions         *option.DialerOptions
-			onDemand              *bool
+			dialerOptions          *option.DialerOptions
+			onDemand               *bool
 			preserveExternalDetour bool
 		)
 		switch options := ep.Options.(type) {
