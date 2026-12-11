@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -134,7 +135,15 @@ func TestRuleSetUpdaterCatchesPreStartToStartReplacement(t *testing.T) {
 		if err := os.Chtimes(tmp, modTime, modTime); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.Rename(tmp, filePath); err != nil {
+		var err error
+		for range 200 {
+			err = os.Rename(tmp, filePath)
+			if err == nil || runtime.GOOS != "windows" {
+				break
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+		if err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -219,7 +228,15 @@ func TestLocalRuleSetSerializesReloadIfChangedAndUpdateOnce(t *testing.T) {
 		if err := os.WriteFile(tmp, []byte(content), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.Rename(tmp, filePath); err != nil {
+		var err error
+		for range 200 {
+			err = os.Rename(tmp, filePath)
+			if err == nil || runtime.GOOS != "windows" {
+				break
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+		if err != nil {
 			t.Fatal(err)
 		}
 	}

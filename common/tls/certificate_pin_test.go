@@ -131,7 +131,12 @@ func testCertificatePinOptions(t *testing.T, base option.OutboundTLSOptions) {
 func testCertificatePinHandshake(t *testing.T, base option.OutboundTLSOptions) {
 	t.Helper()
 	certificate, chain := newCertificatePinChain(t)
-	for index, cert := range chain {
+	pinChain := chain
+	if base.Engine == "windows" && len(pinChain) > 2 {
+		// Windows Schannel intentionally strips the self-signed root from RemoteCertificateChain.
+		pinChain = pinChain[:len(pinChain)-1]
+	}
+	for index, cert := range pinChain {
 		for _, insecure := range []bool{false, true} {
 			options := base
 			options.ServerName = "localhost"
@@ -162,7 +167,7 @@ func testCertificatePinHandshake(t *testing.T, base option.OutboundTLSOptions) {
 	options := base
 	options.ServerName = "sni.example"
 	options.CertificateServerName = "localhost"
-	options.CertificatePinSHA256 = certificatePin(chain[2])
+	options.CertificatePinSHA256 = certificatePin(pinChain[len(pinChain)-1])
 	config, err := NewClient(context.Background(), logger.NOP(), "", options)
 	require.NoError(t, err)
 	require.NoError(t, dialCertificatePinConfig(t, certificate, config))
