@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sync/atomic"
 	"testing"
 
@@ -170,10 +171,12 @@ func TestRemoteRuleSetSaveCacheFailureDoesNotAdvanceEtag(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, body, string(written))
 
-	// Existing regular file permissions (e.g. 0640) must be preserved across atomic updates.
-	require.NoError(t, os.Chmod(unwritablePath, 0o640))
-	require.NoError(t, ruleSet.saveCacheFile([]byte(body)))
-	info, err := os.Stat(unwritablePath)
-	require.NoError(t, err)
-	require.Equal(t, os.FileMode(0o640), info.Mode().Perm())
+	if runtime.GOOS != "windows" {
+		// Existing regular file permissions (e.g. 0640) must be preserved across atomic updates.
+		require.NoError(t, os.Chmod(unwritablePath, 0o640))
+		require.NoError(t, ruleSet.saveCacheFile([]byte(body)))
+		info, err := os.Stat(unwritablePath)
+		require.NoError(t, err)
+		require.Equal(t, os.FileMode(0o640), info.Mode().Perm())
+	}
 }
