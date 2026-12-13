@@ -178,8 +178,8 @@ func (h *Outbound) DialContext(ctx context.Context, network string, destination 
 	originDestination := metadata.Destination
 	metadata.Outbound = h.Tag()
 	metadata.Destination = destination
-	network = N.NetworkName(network)
-	switch network {
+	networkName := N.NetworkName(network)
+	switch networkName {
 	case N.NetworkTCP:
 		h.logger.InfoContext(ctx, "outbound connection to ", destination)
 	case N.NetworkUDP:
@@ -209,7 +209,7 @@ func (h *Outbound) DialContext(ctx context.Context, network string, destination 
 	if err != nil {
 		return nil, err
 	}
-	if h.proxyProto > 0 && network == N.NetworkTCP {
+	if h.proxyProto > 0 && networkName == N.NetworkTCP {
 		err = h.writeProxyProtocolHeader(conn, metadata.Source, originDestination)
 		if err != nil {
 			return nil, err
@@ -295,8 +295,8 @@ func (h *Outbound) DialParallel(ctx context.Context, network string, destination
 	originDestination := metadata.Destination
 	metadata.Outbound = h.Tag()
 	metadata.Destination = destination
-	network = N.NetworkName(network)
-	switch network {
+	networkName := N.NetworkName(network)
+	switch networkName {
 	case N.NetworkTCP:
 		h.logger.InfoContext(ctx, "outbound connection to ", destination)
 	case N.NetworkUDP:
@@ -313,7 +313,7 @@ func (h *Outbound) DialParallel(ctx context.Context, network string, destination
 	if err != nil {
 		return nil, err
 	}
-	if h.proxyProto > 0 && network == N.NetworkTCP {
+	if h.proxyProto > 0 && networkName == N.NetworkTCP {
 		err = h.writeProxyProtocolHeader(conn, metadata.Source, originDestination)
 		if err != nil {
 			return nil, err
@@ -330,8 +330,8 @@ func (h *Outbound) DialParallelNetwork(ctx context.Context, network string, dest
 	originDestination := metadata.Destination
 	metadata.Outbound = h.Tag()
 	metadata.Destination = destination
-	network = N.NetworkName(network)
-	switch network {
+	networkName := N.NetworkName(network)
+	switch networkName {
 	case N.NetworkTCP:
 		h.logger.InfoContext(ctx, "outbound connection to ", destination)
 	case N.NetworkUDP:
@@ -348,7 +348,7 @@ func (h *Outbound) DialParallelNetwork(ctx context.Context, network string, dest
 	if err != nil {
 		return nil, err
 	}
-	if h.proxyProto > 0 && network == N.NetworkTCP {
+	if h.proxyProto > 0 && networkName == N.NetworkTCP {
 		err = h.writeProxyProtocolHeader(conn, metadata.Source, originDestination)
 		if err != nil {
 			return nil, err

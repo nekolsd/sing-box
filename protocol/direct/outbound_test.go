@@ -25,13 +25,15 @@ import (
 type recordingParallelDialer struct {
 	parallelResolveDialer
 	calls         int
+	lastNetwork   string
 	lastAddresses []netip.Addr
 	conn          net.Conn
 	listenIndex   int
 }
 
-func (d *recordingParallelDialer) DialContext(_ context.Context, _ string, _ M.Socksaddr) (net.Conn, error) {
+func (d *recordingParallelDialer) DialContext(_ context.Context, network string, _ M.Socksaddr) (net.Conn, error) {
 	d.calls++
+	d.lastNetwork = network
 	if d.conn != nil {
 		return d.conn, nil
 	}
@@ -40,8 +42,9 @@ func (d *recordingParallelDialer) DialContext(_ context.Context, _ string, _ M.S
 	return client, nil
 }
 
-func (d *recordingParallelDialer) DialParallelNetwork(_ context.Context, _ string, _ M.Socksaddr, destinationAddresses []netip.Addr, _ *C.NetworkStrategy, _ time.Duration) (net.Conn, error) {
+func (d *recordingParallelDialer) DialParallelNetwork(_ context.Context, network string, _ M.Socksaddr, destinationAddresses []netip.Addr, _ *C.NetworkStrategy, _ time.Duration) (net.Conn, error) {
 	d.calls++
+	d.lastNetwork = network
 	d.lastAddresses = append([]netip.Addr(nil), destinationAddresses...)
 	if d.conn != nil {
 		return d.conn, nil
@@ -444,4 +447,35 @@ type testFlowDNSTransportManager struct {
 
 func (m *testFlowDNSTransportManager) Transport(tag string) (adapter.DNSTransport, bool) {
 	return m.transport, tag == "resolver"
+}
+
+func TestDirectPreservesNetworkAddressFamily(t *testing.T) {
+	for _, network := range []string{"tcp4", "tcp6", "udp4", "udp6"} {
+		t.Run(network, func(t *testing.T) {
+			dialer := &recordingParallelDialer{}
+			h := &Outbound{
+				Adapter: outbound.NewAdapterWithDialerOptions(C.TypeDirect, "direct", []string{N.NetworkTCP, N.NetworkUDP}, option.DialerOptions{}),
+				logger:  logger.NOP(),
+				dialer:  dialer,
+			}
+			dest := M.ParseSocksaddr("example.com:443")
+
+			conn, err := h.DialContext(t.Context(), network, dest)
+			require.NoError(t, err)
+			require.NoError(t, conn.Close())
+			require.Equal(t, network, dialer.lastNetwork)
+
+			dialer.lastNetwork = ""
+			conn, err = h.DialParallel(t.Context(), network, dest, []netip.Addr{netip.MustParseAddr("192.0.2.1")})
+			require.NoError(t, err)
+			require.NoError(t, conn.Close())
+			require.Equal(t, network, dialer.lastNetwork)
+
+			dialer.lastNetwork = ""
+			conn, err = h.DialParallelNetwork(t.Context(), network, dest, []netip.Addr{netip.MustParseAddr("192.0.2.1")}, nil, 0)
+			require.NoError(t, err)
+			require.NoError(t, conn.Close())
+			require.Equal(t, network, dialer.lastNetwork)
+		})
+	}
 }
