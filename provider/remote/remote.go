@@ -196,9 +196,9 @@ func (s *ProviderRemote) StartContext(ctx context.Context, startContext *adapter
 	if err := s.Adapter.Start(); err != nil {
 		return err
 	}
+	s.UpdateGroups()
 	s.ticker = time.NewTicker(s.updateInterval)
 	s.workers.Go(func() { ; s.loopUpdate() })
-	s.UpdateGroups()
 	return nil
 }
 
@@ -345,11 +345,10 @@ func (s *ProviderRemote) fetch(ctx context.Context, isStart bool) error {
 			content, _ = parser.DecodeBase64URLSafe(others)
 		}
 	}
-	if err := s.updateProviderFromContent(content); err != nil {
+	if err := s.updateProviderFromContent(content, !isStart); err != nil {
 		return err
 	}
 	s.lastRawContent = content
-	s.UpdateGroups()
 	s.infoMu.Lock()
 	s.lastEtag = resp.Header.Get("Etag")
 	s.subscriptionInfo = info
@@ -442,7 +441,6 @@ func (s *ProviderRemote) loadCacheFile() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	s.UpdateGroups()
 	if isRaw {
 		s.lastUpdated, s.lastEtag = lastUpdated, lastEtag
 	} else {
@@ -460,18 +458,17 @@ func (s *ProviderRemote) loadInitialPath() error {
 		return err
 	}
 	content, _ := s.decodeContent(contentRaw)
-	err = s.updateProviderFromContent(content)
+	err = s.updateProviderFromContent(content, false)
 	if err != nil {
 		return err
 	}
 	s.lastRawContent = content
-	s.UpdateGroups()
 	return nil
 }
 
 func (s *ProviderRemote) loadFromContent(contentRaw []byte) (bool, error) {
 	content, isRaw := s.decodeContent(contentRaw)
-	if err := s.updateProviderFromContent(content); err != nil {
+	if err := s.updateProviderFromContent(content, false); err != nil {
 		return false, err
 	}
 	s.lastRawContent = content
@@ -573,7 +570,7 @@ func (s *ProviderRemote) saveCacheFile(hasInfo bool, info adapter.SubscriptionIn
 	return nil
 }
 
-func (s *ProviderRemote) updateProviderFromContent(content string) error {
+func (s *ProviderRemote) updateProviderFromContent(content string, notifyGroups bool) error {
 	outboundOpts, endpointOpts, err := parser.ParseSubscription(s.ctx, content, s.overrideDialer, s.overrideTLS, s.overrideAnyTLS, s.overrideEndpoint, s.Tag())
 	if err != nil {
 		return err
@@ -585,7 +582,9 @@ func (s *ProviderRemote) updateProviderFromContent(content string) error {
 		return (s.exclude == nil || !s.exclude.MatchString(it.Tag)) && (s.include == nil || s.include.MatchString(it.Tag))
 	})
 	updateErr := s.UpdateNodes(outboundOpts, endpointOpts)
-	s.UpdateGroups()
+	if notifyGroups {
+		s.UpdateGroups()
+	}
 	if updateErr != nil {
 		return updateErr
 	}

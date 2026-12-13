@@ -17,6 +17,7 @@ import (
 	"github.com/sagernet/sing-box/adapter/endpoint"
 	"github.com/sagernet/sing-box/adapter/outbound"
 	providerAdapter "github.com/sagernet/sing-box/adapter/provider"
+	"github.com/sagernet/sing-box/common/urltest"
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing-box/option"
@@ -445,4 +446,90 @@ func TestProviderRemoteLegacyProcessedCacheForcesUnconditionalRefresh(t *testing
 	require.NoError(t, p.fetch(ctx, false))
 	require.False(t, captured["sub/alpha"].TLS.Insecure)
 	require.Equal(t, `"old-etag"`, p.lastEtag)
+}
+
+type stubHTTPTransport struct {
+	http.RoundTripper
+}
+
+func (stubHTTPTransport) Close() error { return nil }
+
+func (stubHTTPTransport) CloseIdleConnections() {}
+
+func (stubHTTPTransport) Reset() {}
+
+type stubHTTPClientManager struct {
+	adapter.HTTPClientManager
+	transport adapter.HTTPTransport
+}
+
+func (m *stubHTTPClientManager) DefaultTransport() adapter.HTTPTransport {
+	return m.transport
+}
+
+func TestProviderRemoteUpdateGroupsNotificationCount(t *testing.T) {
+	t.Parallel()
+	const subBody = `{"outbounds":[{"type":"trojan","tag":"alpha","server":"127.0.0.1","server_port":443,"password":"p"}]}`
+	const partialBadBody = `{"outbounds":[` +
+		`{"type":"trojan","tag":"alpha","server":"127.0.0.1","server_port":443,"password":"p","detour":"sub/alpha"}` +
+		`]}`
+	var servePartialBad atomic.Bool
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if servePartialBad.Load() {
+			_, _ = io.WriteString(w, partialBadBody)
+			return
+		}
+		_, _ = io.WriteString(w, subBody)
+	}))
+	defer server.Close()
+
+	cache := &subscriptionCacheStub{}
+	httpMgr := &stubHTTPClientManager{transport: stubHTTPTransport{RoundTripper: server.Client().Transport}}
+
+	// 1. Fresh startup (initial fetch) -> exactly 1 callback; manual Update -> +1 callback.
+	ctx1, _, _ := newTestRemoteProviderEnv(t, cache)
+	ctx1 = service.ContextWith[adapter.HTTPClientManager](ctx1, httpMgr)
+	ctx1 = service.ContextWithPtr[urltest.HistoryStorage](ctx1, urltest.NewHistoryStorage())
+	p1Iface, err := NewProviderRemote(ctx1, nil, log.NewNOPFactory(), "sub", option.ProviderRemoteOptions{
+		URL:            server.URL,
+		UpdateInterval: badoption.Duration(time.Hour),
+	})
+	require.NoError(t, err)
+	p1 := p1Iface.(*ProviderRemote)
+	var callbacks1 atomic.Int32
+	p1.RegisterCallback(func(string) error {
+		callbacks1.Add(1)
+		return nil
+	})
+	require.NoError(t, p1.StartContext(ctx1, adapter.NewHTTPStartContext()))
+	t.Cleanup(func() { _ = p1.Close() })
+	require.Equal(t, int32(1), callbacks1.Load(), "initial startup download should notify groups once")
+
+	require.NoError(t, p1.Update())
+	require.Equal(t, int32(2), callbacks1.Load(), "manual refresh should notify groups once")
+
+	// Partial UpdateNodes failure during refresh must still notify groups once.
+	servePartialBad.Store(true)
+	require.Error(t, p1.Update())
+	require.Equal(t, int32(3), callbacks1.Load(), "partial failure refresh should notify groups once")
+	servePartialBad.Store(false)
+
+	// 2. Cached startup -> exactly 1 callback.
+	ctx2, _, _ := newTestRemoteProviderEnv(t, cache)
+	ctx2 = service.ContextWith[adapter.HTTPClientManager](ctx2, httpMgr)
+	ctx2 = service.ContextWithPtr[urltest.HistoryStorage](ctx2, urltest.NewHistoryStorage())
+	p2Iface, err := NewProviderRemote(ctx2, nil, log.NewNOPFactory(), "sub", option.ProviderRemoteOptions{
+		URL:            server.URL,
+		UpdateInterval: badoption.Duration(time.Hour),
+	})
+	require.NoError(t, err)
+	p2 := p2Iface.(*ProviderRemote)
+	var callbacks2 atomic.Int32
+	p2.RegisterCallback(func(string) error {
+		callbacks2.Add(1)
+		return nil
+	})
+	require.NoError(t, p2.StartContext(ctx2, adapter.NewHTTPStartContext()))
+	t.Cleanup(func() { _ = p2.Close() })
+	require.Equal(t, int32(1), callbacks2.Load(), "cached startup should notify groups once")
 }
